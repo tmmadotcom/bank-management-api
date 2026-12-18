@@ -3,3 +3,7 @@ target/
 .env
 *.log
 
+.vscode/
+HELP.md
+.postman/
+postman/
