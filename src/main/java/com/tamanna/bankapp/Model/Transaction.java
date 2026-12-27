@@ -1,7 +1,9 @@
 package com.tamanna.bankapp.Model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,14 +18,14 @@ public class Transaction {
   private Long id;
   private Long accountId;
   private String type;
-  private double amount;
+  private BigDecimal amount;
   private LocalDateTime timestamp;
 
   public Transaction() {
     // empty constructor to read row from SQl
   }
 
-  public Transaction(Long accountId, String type, double amount) {
+  public Transaction(Long accountId, String type, BigDecimal amount) {
     this.accountId = accountId;
     this.type = type;
     this.amount = amount;
@@ -42,7 +44,7 @@ public class Transaction {
     return type;
   }
 
-  public double getAmount() {
+  public BigDecimal getAmount() {
     return amount;
   }
 

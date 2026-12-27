@@ -1,9 +1,11 @@
 package com.tamanna.bankapp.Model;
 
+import java.math.BigDecimal;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 
@@ -22,7 +24,9 @@ public class Account {
   private String holderName;
 
   @PositiveOrZero
-  private Double balance;
+  private BigDecimal balance;
+ 
+
 
   // used getter and setter methods
   public Long getId() {
@@ -41,12 +45,12 @@ public class Account {
     this.holderName = holderName;
   }
 
-  public double getBalance() {
+  public BigDecimal getBalance() {
     return balance;
 
   }
 
-  public void setBalance(double balance) {
+  public void setBalance(BigDecimal balance) {
     this.balance = balance;
   }
 }

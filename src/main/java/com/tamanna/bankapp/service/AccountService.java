@@ -1,4 +1,5 @@
 package com.tamanna.bankapp.service;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -69,7 +70,7 @@ public class AccountService {
     Account account = repository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
 
-    if (account.getBalance() > 0) {
+    if (account.getBalance().compareTo(BigDecimal.ZERO)>0) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "cannot delete account with remaining balance");
     }
     repository.delete(account);
@@ -77,14 +78,14 @@ public class AccountService {
 
   // deposit, withdraw and transfer methods
   @Transactional
-  public AccountResponseDTO deposit(Long id, double amount) {
-    if (!Double.isFinite(amount) || amount <= 0)  {
+  public AccountResponseDTO deposit(Long id, BigDecimal amount) {
+    if (amount == null || amount.compareTo(BigDecimal.ZERO)<= 0)  {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Deposit amount must be positive");
     }
     Account account = repository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
 
-    account.setBalance(account.getBalance() + amount);
+    account.setBalance(account.getBalance().add(amount));
     Account saved = repository.save(account);
     transactionRepository.save(new Transaction(id, "DEPOSIT", amount));
 
@@ -92,26 +93,26 @@ public class AccountService {
   }
 
   @Transactional
-  public AccountResponseDTO withdraw(Long id, double amount) {
-    if (!Double.isFinite(amount) || amount <= 0)  {
+  public AccountResponseDTO withdraw(Long id, BigDecimal amount) {
+    if (amount == null || amount.compareTo(BigDecimal.ZERO)<= 0)  {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Withdrawal amount must be positive");
     }
     Account account = repository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
 
-    if (account.getBalance() < amount) {
+    if (account.getBalance().compareTo(amount)<0) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient Balance");
     }
 
-    account.setBalance(account.getBalance() - amount);
+    account.setBalance(account.getBalance().subtract(amount));
     Account saved = repository.save(account);
     transactionRepository.save(new Transaction(id, "WITHDRAW", amount));
     return tResponseDTO(saved);
   }
 
  @Transactional
-  public void transfer(Long fromId, Long toId, double amount) {
-    if (!Double.isFinite(amount) || amount <= 0)  {
+  public void transfer(Long fromId, Long toId, BigDecimal amount) {
+    if (amount == null  || amount.compareTo(BigDecimal.ZERO) <= 0)  {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Transfer amount must be positive");
     }
 
@@ -124,12 +125,12 @@ public class AccountService {
     Account toAccount = repository.findById(toId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
 
-    if (fromAccount.getBalance() < amount) {
+    if (fromAccount.getBalance().compareTo(amount) <0) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient balance");
     }
 
-    fromAccount.setBalance(fromAccount.getBalance() - amount);
-    toAccount.setBalance(toAccount.getBalance() + amount);
+    fromAccount.setBalance(fromAccount.getBalance().subtract(amount));
+    toAccount.setBalance(toAccount.getBalance().add(amount));
 
     repository.save(fromAccount);
     repository.save(toAccount);

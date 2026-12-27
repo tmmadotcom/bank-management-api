@@ -1,4 +1,7 @@
 package com.tamanna.bankapp.controller;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 
 import java.util.List;
 
@@ -64,17 +67,17 @@ service.deleteAccount(id);
 // deposit, withdraw and transfer endpoints
 
 @PostMapping("/{id}/deposit")
-public AccountResponseDTO deposit(@PathVariable Long id, @RequestParam double amount) {
+public AccountResponseDTO deposit(@PathVariable Long id, @RequestParam BigDecimal amount) {
 return service.deposit(id, amount);
 }
 
 @PostMapping("/{id}/withdraw")
-public AccountResponseDTO withdraw(@PathVariable Long id, @RequestParam double amount) {
+public AccountResponseDTO withdraw(@PathVariable Long id, @RequestParam BigDecimal amount) {
 return service.withdraw(id, amount);
 }
 
 @PostMapping("/transfer")
-public String transfer(@RequestParam Long fromId, @RequestParam Long toId, @RequestParam double amount) {
+public String transfer(@RequestParam Long fromId, @RequestParam Long toId, @RequestParam BigDecimal amount) {
 service.transfer(fromId, toId, amount);
 return "Transfer successful";
 }

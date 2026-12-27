@@ -1,11 +1,13 @@
 package com.tamanna.bankapp.dto;
 
+import java.math.BigDecimal;
+
 public class AccountResponseDTO {
   private final Long id;
   private final String holderName;
-  private final double balance;
+  private final BigDecimal balance;
 
-  public AccountResponseDTO(Long id, String holderName, double balance) {
+  public AccountResponseDTO(Long id, String holderName, BigDecimal balance) {
     this.id = id;
     this.holderName = holderName;
     this.balance = balance;
@@ -19,7 +21,7 @@ public class AccountResponseDTO {
     return holderName;
   }
 
-  public double getBalance() {
+  public BigDecimal getBalance() {
     return balance;
   }
 }
