@@ -1,4 +1,4 @@
-package com.tamanna.bankapp;
+package com.tamanna.bankapp.Model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,16 +7,16 @@ import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 
-// DATABASE BULEPRINT AND VALIDATION
+// DATABASE BLUEPRINT AND VALIDATION
 @Entity
 public class Account {
 
-  // id, holdername, and balance
+  // id, holder-name, and balance
   @Id
-  // tells the database to automatically generate 1,2,3.. for new accounts(dont
+  // tells the database to automatically generate 1,2,3.. for new accounts(don't
   // have to pass ID manually)
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private long id;
+  private Long id;
 
   @NotBlank
   private String holderName;

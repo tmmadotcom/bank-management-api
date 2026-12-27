@@ -1,4 +1,4 @@
-package com.tamanna.bankapp;
+package com.tamanna.bankapp.Model;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;

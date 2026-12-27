@@ -1,14 +1,19 @@
-package com.tamanna.bankapp.Service;
+package com.tamanna.bankapp.service;
 
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import com.tamanna.bankapp.Account;
-import com.tamanna.bankapp.Repository.AccountRepository;
+
+import com.tamanna.bankapp.Model.Account;
+import com.tamanna.bankapp.Model.Transaction;
+import com.tamanna.bankapp.dto.AccountRequestDTO;
+import com.tamanna.bankapp.dto.AccountResponseDTO;
+import com.tamanna.bankapp.repository.AccountRepository;
+import com.tamanna.bankapp.repository.TransactionRepository;
+
 import jakarta.transaction.Transactional;
-import com.tamanna.bankapp.Transaction;
-import com.tamanna.bankapp.Repository.TransactionRepository;
 
 // THE BRAIN
 @Service
@@ -24,29 +29,39 @@ public class AccountService {
     this.transactionRepository = transactionRepository;
   }
 
-  public Account createAccount(Account account) {
-    return repository.save(account);
+  private AccountResponseDTO tResponseDTO(Account account) {
+    return new AccountResponseDTO(account.getId(), account.getHolderName(), account.getBalance());
   }
 
-  public List<Account> getAllAccounts() {
-    return repository.findAll();
+  public AccountResponseDTO createAccount(AccountRequestDTO request) {
+    Account account = new Account();
+    account.setHolderName(request.getHolderName().trim());
+    account.setBalance(request.getBalance());
+    return tResponseDTO(repository.save(account));
   }
 
-  public Account getAccount(Long id) {
-    return repository.findById(id)
+  public List<AccountResponseDTO> getAllAccounts() {
+    return repository.findAll().stream()
+        .map(this::tResponseDTO)
+        .toList();
+  }
+
+  public AccountResponseDTO getAccount(Long id) {
+    Account account = repository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
+    return tResponseDTO(account);
   }
 
-  public Account updateAccount(Long id, String newHolderName) {
+  public AccountResponseDTO updateAccount(Long id, String newHolderName) {
     if (newHolderName == null || newHolderName.isBlank()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "holder name cannot be blank");
     }
     Account account = repository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
 
-    account.setHolderName(newHolderName);
-    return repository.save(account);
+    account.setHolderName(newHolderName.trim());
+    return tResponseDTO(repository.save(account));
 
   }
 
@@ -61,9 +76,10 @@ public class AccountService {
   }
 
   // deposit, withdraw and transfer methods
-  public Account deposit(Long id, double amount) {
-    if (amount <= 0) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND);
+  @Transactional
+  public AccountResponseDTO deposit(Long id, double amount) {
+    if (!Double.isFinite(amount) || amount <= 0)  {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Deposit amount must be positive");
     }
     Account account = repository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
@@ -72,12 +88,13 @@ public class AccountService {
     Account saved = repository.save(account);
     transactionRepository.save(new Transaction(id, "DEPOSIT", amount));
 
-    return saved;
+    return tResponseDTO(saved);
   }
 
-  public Account withdraw(Long id, double amount) {
-    if (amount <= 0) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Withdrwal amount must be positive");
+  @Transactional
+  public AccountResponseDTO withdraw(Long id, double amount) {
+    if (!Double.isFinite(amount) || amount <= 0)  {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Withdrawal amount must be positive");
     }
     Account account = repository.findById(id)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, ACCOUNT_NOT_FOUND));
@@ -89,17 +106,17 @@ public class AccountService {
     account.setBalance(account.getBalance() - amount);
     Account saved = repository.save(account);
     transactionRepository.save(new Transaction(id, "WITHDRAW", amount));
-    return saved;
+    return tResponseDTO(saved);
   }
 
-  @Transactional
+ @Transactional
   public void transfer(Long fromId, Long toId, double amount) {
-    if (amount <= 0) {
+    if (!Double.isFinite(amount) || amount <= 0)  {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Transfer amount must be positive");
     }
 
     if (fromId.equals(toId)) {
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "cannot tranfer to the same account");
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "cannot transfer to the same account");
     }
 
     Account fromAccount = repository.findById(fromId)
@@ -117,8 +134,8 @@ public class AccountService {
     repository.save(fromAccount);
     repository.save(toAccount);
 
-    transactionRepository.save(new Transaction(fromId, "Transfer out", amount));
-    transactionRepository.save(new Transaction(toId, "tranfer in", amount));
+    transactionRepository.save(new Transaction(fromId, "TRANSFER_OUT", amount));
+transactionRepository.save(new Transaction(toId, "TRANSFER_IN", amount));
   }
 
   public List<Transaction> getTransactionHistory(Long accountId) {
@@ -129,7 +146,7 @@ public class AccountService {
   }
 
   public List<Transaction> getAllTransactions() {
-    return transactionRepository.findAll();
-  }
+  return transactionRepository.findAllByOrderByTimestampDesc();
+}
 
 }
